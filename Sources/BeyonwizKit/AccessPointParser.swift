@@ -15,6 +15,8 @@ enum AccessPointParser {
             return ([], .unknown)
         }
         
+      
+      /// Populate an array to be used to Dynamically determine field order in file by examining the first few records
         let recordSize = 16
         let count = data.count / recordSize
         let sampleLimit = min(count, 16)
@@ -25,6 +27,7 @@ enum AccessPointParser {
         data.withUnsafeBytes { rawBuffer in
             for i in 0..<sampleLimit {
                 let offset = i * recordSize
+                guard offset + 8 < rawBuffer.count else { continue }
                 let v0 = UInt64(bigEndian: rawBuffer.loadUnaligned(fromByteOffset: offset, as: UInt64.self))
                 let v1 = UInt64(bigEndian: rawBuffer.loadUnaligned(fromByteOffset: offset + 8, as: UInt64.self))
                 col0Samples.append(v0)
@@ -45,6 +48,7 @@ enum AccessPointParser {
         data.withUnsafeBytes { rawBuffer in
             for i in 0..<count {
                 let offset = i * recordSize
+                guard offset + 8 < rawBuffer.count else { continue }
                 let first  = UInt64(bigEndian: rawBuffer.loadUnaligned(fromByteOffset: offset, as: UInt64.self))
                 let second = UInt64(bigEndian: rawBuffer.loadUnaligned(fromByteOffset: offset + 8, as: UInt64.self))
                 

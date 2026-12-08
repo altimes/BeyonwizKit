@@ -27,9 +27,9 @@ enum EITParser {
         let mjd     = readUInt16(bytes, offset: eventOffset + 2)
         let startDate = DVBHelpers.decodeDate(
             mjd: mjd,
-            hBCD: bytes.dropFirst(eventOffset + 4).first!,
-            mBCD: bytes.dropFirst(eventOffset + 5).first!,
-            sBCD: bytes.dropFirst(eventOffset + 6).first!
+            hBCD: bytes[eventOffset + 4],
+            mBCD: bytes[eventOffset + 5],
+            sBCD: bytes[eventOffset + 6]
         )
         let durationSeconds = (DVBHelpers.decodeBCD(bytes.dropFirst(eventOffset + 7).first!) * 3600)
             + (DVBHelpers.decodeBCD(bytes.dropFirst(eventOffset + 8).first!) * 60)
@@ -102,7 +102,7 @@ enum EITParser {
     ) {
         switch tag {
         case 0x4D where payload.count >= 5:
-            if let lang = String(bytes: payload.prefix(3), encoding: .ascii) {
+            if let lang = String(data: Data(payload.prefix(3)), encoding: .ascii) {
                 language = lang
             }
             let nameLen = Int(payload.dropFirst(3).first!)
